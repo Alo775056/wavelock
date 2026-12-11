@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+# WaveLock runtime files
+.wavelock_cache/
+wavelock_report_*.csv
+wavelock_pairs_*.json
+demo_shoot/
+# Footage never belongs in the repo
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.mxf
+*.wav
+# macOS
+.DS_Store
+._*

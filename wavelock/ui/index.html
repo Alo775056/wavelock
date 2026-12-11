@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WaveLock</title>
+<style>
+:root{--bg:#0b0c10;--panel:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--txt:#e9ecf5;--mut:#8b90a3;
+--a1:#7c5cff;--a2:#00d4ff;--ok:#2ee6a6;--warn:#ffb547;--bad:#ff5c7a;--chain:#5b8cff;
+--grad:linear-gradient(135deg,var(--a1),var(--a2))}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;color:var(--txt);background:var(--bg);overflow:hidden;
+background-image:radial-gradient(900px 500px at 10% -10%,rgba(124,92,255,.22),transparent 60%),radial-gradient(800px 500px at 110% 10%,rgba(0,212,255,.14),transparent 60%),radial-gradient(700px 400px at 50% 120%,rgba(46,230,166,.08),transparent 60%)}
+.app{display:grid;grid-template-columns:340px 1fr;height:100%}
+aside{border-right:1px solid var(--line);overflow-y:auto;padding:22px 18px 110px;background:rgba(10,11,16,.55);backdrop-filter:blur(30px)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 24px rgba(124,92,255,.45)}
+.brand h1{font-size:16px;font-weight:650;letter-spacing:-.2px}.brand small{color:var(--mut);display:block;font-size:11px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--grad)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;transition:.15s;width:100%;text-align:left}
+.btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+.path{font-size:11px;color:var(--mut);margin-top:8px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:5px 10px;border-radius:99px;border:1px solid var(--line);cursor:pointer;font-size:12px;user-select:none;transition:.15s;color:var(--mut)}
+.chip.on{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(0,212,255,.25));border-color:rgba(124,92,255,.6)}
+.chip b{font-weight:500;opacity:.6;margin-left:4px}
+.row{margin:12px 0 4px}.row:first-of-type{margin-top:0}
+.lab{display:flex;justify-content:space-between;color:#c6cad8;margin-bottom:6px}.lab span:last-child{color:var(--a2);font-variant-numeric:tabular-nums}
+.hint{font-size:11px;color:var(--mut);margin-top:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--a1) var(--p,50%),rgba(255,255,255,.1) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(124,92,255,.35),0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+select{width:100%;background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;outline:none}
+.sw{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.sw input{display:none}.sw i{width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--grad)}.sw input:checked+i::after{left:19px}
+.go{position:fixed;left:18px;bottom:18px;width:304px;padding:14px;border:0;border-radius:14px;background:var(--grad);color:#fff;font:600 14px/1 inherit;cursor:pointer;box-shadow:0 10px 40px rgba(124,92,255,.45);transition:.2s}
+.go:hover{transform:translateY(-1px);box-shadow:0 14px 50px rgba(124,92,255,.6)}.go:disabled{opacity:.4;cursor:default;transform:none}
+.go.stop{background:linear-gradient(135deg,#ff5c7a,#ff9a5c)}
+main{display:grid;grid-template-rows:auto auto 1fr;gap:14px;padding:22px;overflow:hidden;min-height:0}
+.top{display:flex;align-items:center;gap:14px}
+.top h2{font-size:22px;font-weight:650;letter-spacing:-.4px}.top .sub{color:var(--mut)}
+.prog{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-left:auto;max-width:420px}
+.prog div{height:100%;width:0;background:var(--grad);transition:width .3s;box-shadow:0 0 20px var(--a2)}
+.phase{color:var(--mut);min-width:170px;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.stat .v{font-size:26px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat .k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+.stat::after{content:"";position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:var(--c,var(--a1));opacity:.18;filter:blur(18px)}
+.grid{display:grid;grid-template-rows:minmax(220px,1.1fr) 1fr;gap:14px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.card header .sp{flex:1}.tabs{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:3px;border-radius:9px}
+.tabs button{border:0;background:none;color:var(--mut);padding:5px 12px;border-radius:7px;font:inherit;cursor:pointer}
+.tabs button.on{background:rgba(255,255,255,.1);color:#fff}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--mut);font-weight:400}.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--c)}
+.tlwrap{flex:1;overflow:auto;position:relative}
+.tl{position:relative;min-width:100%;padding:28px 0 10px}
+.lane{display:flex;align-items:center;height:44px}
+.lane .nm{position:sticky;left:0;z-index:2;width:150px;flex:none;padding:0 14px;color:#c6cad8;font-weight:500;background:linear-gradient(90deg,#11131a 80%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:100%;display:flex;align-items:center}
+.track{position:relative;flex:1;height:30px;border-radius:8px;background:rgba(255,255,255,.025)}
+.bar{position:absolute;top:0;height:100%;border-radius:7px;background:var(--c);opacity:.9;cursor:pointer;transition:filter .15s,transform .15s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);min-width:3px;overflow:hidden;font-size:10px;color:rgba(0,0,0,.75);padding:0 6px;line-height:30px;white-space:nowrap;font-weight:600}
+.bar:hover{filter:brightness(1.25);transform:scaleY(1.12);z-index:3}
+.ticks{position:absolute;top:0;left:150px;right:0;height:100%;pointer-events:none}
+.tick{position:absolute;top:6px;bottom:0;border-left:1px dashed rgba(255,255,255,.07);font-size:10px;color:var(--mut);padding-left:4px}
+.tip{position:fixed;pointer-events:none;background:rgba(18,20,28,.96);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;z-index:9;display:none;box-shadow:0 10px 40px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+.tip b{display:block;margin-bottom:4px}
+.body{flex:1;overflow:auto;min-height:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#14161e;text-align:left;font-weight:500;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:9px 14px}
+td{padding:8px 14px;border-top:1px solid var(--line);white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.03)}
+.pill{padding:2px 8px;border-radius:99px;font-size:11px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+pre{font:11.5px/1.6 "SF Mono",ui-monospace,Menlo,Consolas,monospace;padding:12px 16px;color:#aeb3c6;white-space:pre-wrap}
+pre .hit{color:var(--ok)}pre .warn{color:var(--warn)}pre .err{color:var(--bad)}
+.empty{display:grid;place-items:center;height:100%;color:var(--mut);text-align:center;gap:6px}
+.empty .big{font-size:40px;background:var(--grad);-webkit-background-clip:text;color:transparent}
+.zoom{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--mut);font-size:11px}.zoom input{width:110px}
+input[type=text]{width:100%;background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;outline:none;transition:.15s}
+input[type=text]:focus,select:focus{border-color:rgba(124,92,255,.7);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
+.sw+.sw{margin-top:10px}
+.q{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);font:600 10px/1 inherit;cursor:pointer;transition:.15s;text-transform:none}
+.q:hover{color:#fff;border-color:var(--a2);box-shadow:0 0 12px rgba(0,212,255,.4)}
+.helpbtn{margin-left:auto;width:30px;height:30px;font-size:13px}
+.dv{border:1px solid rgba(124,92,255,.6);background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(0,212,255,.12));color:#fff;border-radius:11px;padding:9px 14px;font:600 13px/1 inherit;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;white-space:nowrap}
+.dv:hover:not(:disabled){box-shadow:0 0 24px rgba(124,92,255,.45);transform:translateY(-1px)}.dv:disabled{opacity:.35;cursor:default}
+.modal{position:fixed;inset:0;background:rgba(5,6,10,.6);backdrop-filter:blur(8px);display:none;place-items:center;z-index:20}
+.modal.on{display:grid;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mbox{width:min(860px,92vw);max-height:86vh;overflow:auto;background:#12141c;border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:up .25s}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.mhead{position:sticky;top:0;background:#12141c;display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);z-index:1}
+.mhead h2{font-size:18px}.mhead .x{margin-left:auto;width:30px;height:30px}
+.htabs{display:flex;gap:6px;padding:14px 22px 0;flex-wrap:wrap}
+.htabs button{border:1px solid var(--line);background:none;color:var(--mut);border-radius:99px;padding:6px 12px;font:inherit;cursor:pointer}
+.htabs button.on{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(0,212,255,.25));border-color:rgba(124,92,255,.6)}
+.hc{padding:18px 22px 24px;display:none}.hc.on{display:block}
+.step{display:flex;gap:14px;padding:12px 0}.step+.step{border-top:1px solid var(--line)}
+.num{flex:none;width:28px;height:28px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-weight:700;font-size:12px}
+.step b{display:block;margin-bottom:2px}.step p{color:#aeb3c6}
+.hc kbd{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:11px "SF Mono",Menlo,monospace}
+.toast{position:fixed;right:22px;bottom:22px;max-width:420px;padding:14px 16px;border-radius:14px;background:#151823;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);display:none;z-index:30;gap:10px;align-items:flex-start}
+.toast.on{display:flex;animation:up .25s}.toast i{font-style:normal;font-size:18px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+.lang{display:flex;gap:2px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;padding:2px;margin-left:auto}
+.lang button{border:0;background:none;color:var(--mut);font:600 11px/1 inherit;padding:5px 7px;border-radius:6px;cursor:pointer}
+.lang button.on{background:rgba(255,255,255,.12);color:#fff}
+.brand .helpbtn{margin-left:6px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 10v4M21 12h0"/></svg></div>
+    <div><h1>WaveLock</h1><small data-i18n="tagline"></small></div>
+    <div class="lang"><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+    <button class="q helpbtn" data-i18n-title="guide" onclick="help('start')">?</button></div>
+
+  <div class="sec"><h3><span data-i18n="source"></span><button class="q" onclick="help('start')">?</button></h3>
+    <button class="btn" onclick="pickFolder()">📁 <span data-i18n="pickFolder"></span></button>
+    <div class="path" id="path" data-i18n="oneFolderPerCam"></div>
+    <div class="chips" id="cams"></div>
+  </div>
+
+  <div class="sec"><h3><span data-i18n="timecode"></span><button class="q" onclick="help('timecode')">?</button></h3>
+    <div class="row"><div class="lab"><span data-i18n="refClock"></span></div>
+      <select id="ref"><option value="" data-i18n="refAuto"></option></select></div>
+    <div class="row"><div class="lab"><span data-i18n="tcShift"></span><span id="v_tcShift"></span></div>
+      <input type="range" id="tcShift" min="-12" max="12" step="0.5" value="0"><div class="hint" data-i18n="tcShiftHint"></div></div>
+    <div class="row"><div class="lab"><span data-i18n="frameRate"></span></div>
+      <select id="fps"><option value="auto" data-i18n="fromFile"></option><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div>
+  </div>
+
+  <div class="sec"><h3><span data-i18n="audioMatch"></span><button class="q" onclick="help('audio')">?</button></h3>
+    <div class="row"><div class="lab"><span data-i18n="psr"></span><span id="v_psr"></span></div><input type="range" id="psr" min="4" max="40" step="1" value="12"><div class="hint" data-i18n="psrHint"></div></div>
+    <div class="row"><div class="lab"><span data-i18n="ratio"></span><span id="v_ratio"></span></div><input type="range" id="ratio" min="1" max="4" step="0.1" value="1.6"></div>
+    <div class="row"><div class="lab"><span data-i18n="overlap"></span><span id="v_overlap"></span></div><input type="range" id="overlap" min="2" max="60" step="1" value="8"></div>
+    <div class="row"><div class="lab"><span data-i18n="residual"></span><span id="v_residual"></span></div><input type="range" id="residual" min="0.01" max="0.2" step="0.005" value="0.04"></div>
+  </div>
+
+  <div class="sec"><h3><span data-i18n="chapters"></span><button class="q" onclick="help('audio')">?</button></h3>
+    <div class="row"><div class="lab"><span data-i18n="chainTol"></span><span id="v_chain"></span></div><input type="range" id="chain" min="0" max="10" step="0.5" value="2.5"><div class="hint" data-i18n="chainHint"></div></div>
+    <div class="row"><div class="lab"><span data-i18n="driftFrom"></span><span id="v_drift"></span></div><input type="range" id="drift" min="1" max="60" step="1" value="10"></div>
+  </div>
+
+  <div class="sec"><h3>DaVinci Resolve<button class="q" onclick="help('resolve')">?</button></h3>
+    <label class="sw"><span data-i18n="newProject"></span><input type="checkbox" id="newProject" checked onchange="projBox.style.display=this.checked?'block':'none'"><i></i></label>
+    <div id="projBox">
+      <div class="row" style="margin-top:12px"><div class="lab"><span data-i18n="projectName"></span></div><input type="text" id="project" data-i18n-ph="projectPh"></div>
+      <div class="row"><div class="lab"><span data-i18n="projectFps"></span></div>
+        <select id="dvFps"><option value="auto" data-i18n="resolveDefault"></option><option>23.976</option><option>24</option><option selected>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div>
+    </div>
+    <div class="row"><div class="lab"><span data-i18n="timelineName"></span></div><input type="text" id="timeline" data-i18n-ph="timelinePh"></div>
+    <div class="row"><div class="lab"><span data-i18n="binName"></span></div><input type="text" id="bin" data-i18n-ph="binPh"></div>
+    <div class="row"><div class="lab"><span data-i18n="resolution"></span></div>
+      <select id="resolution"><option value="auto" data-i18n="resFirst"></option><option value="" data-i18n="resKeep"></option><option>1920x1080</option><option>2560x1440</option><option>3840x2160</option><option>1080x1920</option></select></div>
+    <div class="row"><label class="sw"><span data-i18n="useAudio"></span><input type="checkbox" id="dvAudio" checked><i></i></label>
+    <label class="sw"><span data-i18n="nameTracks"></span><input type="checkbox" id="nameTracks" checked><i></i></label></div>
+  </div>
+
+  <div class="sec"><h3><span data-i18n="output"></span><button class="q" onclick="help('resolve')">?</button></h3>
+    <label class="sw"><span data-i18n="writeCopies"></span><input type="checkbox" id="write" onchange="outBox.style.display=this.checked?'block':'none'"><i></i></label>
+    <div id="outBox" style="display:none;margin-top:10px"><button class="btn" onclick="pickOut()">📂 <span data-i18n="targetFolder"></span></button><div class="path" id="out" data-i18n="originalsSafe"></div></div>
+  </div>
+  <button class="go" id="go" onclick="go()" disabled data-i18n="sync"></button>
+</aside>
+
+<main>
+  <div class="top"><div><h2 id="title" data-i18n="ready"></h2><div class="sub" id="subtitle" data-i18n="pickToStart"></div></div>
+    <div class="prog"><div id="bar"></div></div><div class="phase" id="phase"></div>
+    <button class="dv" id="dvBtn" disabled onclick="toResolve()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg><span data-i18n="openResolve"></span></button></div>
+  <div class="stats">
+    <div class="stat" style="--c:var(--a1)"><div class="k" data-i18n="clips"></div><div class="v" id="s_clips">–</div></div>
+    <div class="stat" style="--c:var(--ok)"><div class="k" data-i18n="byAudio"></div><div class="v" id="s_ton">–</div></div>
+    <div class="stat" style="--c:var(--chain)"><div class="k" data-i18n="byChain"></div><div class="v" id="s_chain">–</div></div>
+    <div class="stat" style="--c:var(--warn)"><div class="k" data-i18n="byTime"></div><div class="v" id="s_time">–</div></div>
+    <div class="stat" style="--c:var(--a2)"><div class="k" data-i18n="audioMatches"></div><div class="v" id="s_hits">–</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><header>Timeline<span class="legend"><span style="--c:var(--ok)" data-i18n="m_audio"></span><span style="--c:var(--chain)" data-i18n="m_chain"></span><span style="--c:var(--warn)" data-i18n="m_time"></span><span style="--c:var(--bad)" data-i18n="m_time_uncorrected"></span></span><span class="sp"></span>
+      <span class="zoom">Zoom <input type="range" id="zoom" min="1" max="20" step="0.5" value="1"></span></header>
+      <div class="tlwrap" id="tlwrap"><div class="empty"><div><div class="big">◎</div><span data-i18n="noResults"></span></div></div></div></div>
+    <div class="card"><header><div class="tabs"><button class="on" data-t="tbl" data-i18n="clips"></button><button data-t="log" data-i18n="log"></button></div><span class="sp"></span>
+      <button class="btn" style="width:auto;padding:5px 10px;display:none" id="openRep" data-i18n="openReport"></button></header>
+      <div class="body" id="tbl"><div class="empty" data-i18n="listAfter"></div></div>
+      <div class="body" id="log" style="display:none"><pre id="pre"></pre></div></div>
+  </div>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"><i id="toastI"></i><div id="toastT"></div></div>
+<div class="modal" id="help" onclick="if(event.target==this)closeHelp()"><div class="mbox">
+  <div class="mhead"><div class="logo" style="width:30px;height:30px">?</div><h2 data-i18n="howItWorks"></h2><button class="q x" onclick="closeHelp()">✕</button></div>
+  <div class="htabs"><button data-h="start" data-i18n="h_start"></button><button data-h="timecode" data-i18n="h_timecode"></button><button data-h="audio" data-i18n="h_audio"></button><button data-h="resolve">DaVinci Resolve</button><button data-h="colors" data-i18n="h_colors"></button></div>
+  <div id="hbody"></div>
+</div></div>
+<script src="i18n.js"></script>
+<script src="demo.js" onerror="window.DEMO=null"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S={folder:null,cams:[],sel:new Set(),out:null,running:false,rows:[],hits:0,demo:false};
+let L=(new URLSearchParams(location.search).get('lang'))||(()=>{try{return localStorage.getItem('wl_lang')}catch(e){return null}})()||((navigator.language||'en').startsWith('de')?'de':'en');
+const t=k=>(I18N[L]&&I18N[L][k])??I18N.en[k]??k;
+function applyLang(){document.documentElement.lang=L;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==L));
+  $('hbody').innerHTML=HELP[L];if(S.rows.length){drawTable();drawTL();setSubtitle()}
+  if(S.folder){$('title').textContent=S.folder.split(/[\\/]/).pop()}}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.lang;try{localStorage.setItem('wl_lang',L)}catch(e){};applyLang();help.cur&&help(help.cur,true)});
+const fmt={tcShift:v=>(v>0?'+':'')+v+' h',psr:v=>v,ratio:v=>(+v).toFixed(1)+'×',overlap:v=>v+' s',residual:v=>Math.round(v*1000)+' ms',chain:v=>v+' s',drift:v=>v+' min'};
+for(const k in fmt){const el=$(k);const u=()=>{$('v_'+k).textContent=fmt[k](el.value);el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%')};el.oninput=u;u()}
+$('zoom').oninput=e=>{e.target.style.setProperty('--p',(e.target.value-1)/19*100+'%');drawTL()};$('zoom').style.setProperty('--p','0%');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));$('tbl').style.display=b.dataset.t=='tbl'?'':'none';$('log').style.display=b.dataset.t=='log'?'':'none'});
+const api=()=>window.pywebview.api;
+
+async function pickFolder(){const r=await api().pick_folder();if(r)setFolder(r)}
+function setFolder(r){S.folder=r.path;S.cams=r.cameras;S.sel=new Set(r.cameras.map(c=>c.name));
+  $('path').textContent=r.path;renderCams();$('go').disabled=false;$('title').textContent=r.path.split(/[\\/]/).pop();
+  $('subtitle').textContent=t('camsFound').replace('{n}',r.cameras.length);if(!$('project').value)$('project').value=r.path.split(/[\\/]/).pop()}
+function renderCams(){$('cams').innerHTML='';const ref=$('ref');ref.length=1;
+  S.cams.forEach(c=>{const d=document.createElement('div');d.className='chip'+(S.sel.has(c.name)?' on':'');d.innerHTML=esc(c.name)+'<b>'+c.count+'</b>';
+    d.onclick=()=>{S.sel.has(c.name)?S.sel.delete(c.name):S.sel.add(c.name);renderCams()};$('cams').append(d);
+    if(S.sel.has(c.name))ref.add(new Option(c.name,c.name))})}
+async function pickOut(){const r=await api().pick_out();if(r){S.out=r;$('out').textContent=r}}
+
+async function go(){
+  if(S.running){api().cancel();return}
+  const o={folder:S.folder,cameras:[...S.sel],ref:$('ref').value,fps:$('fps').value,write:$('write').checked,out:S.out};
+  for(const k in fmt)o[k]=$(k).value;
+  if(o.write&&!o.out){toast(false,t('chooseTarget'));return}
+  S.running=true;S.hits=0;$('pre').innerHTML='';setProg(1,t('starting'));$('go').textContent=t('cancel');$('go').classList.add('stop');
+  ['s_clips','s_ton','s_chain','s_time'].forEach(i=>$(i).textContent='…');$('s_hits').textContent='0';
+  await api().run(o)}
+function setProg(p,txt){$('bar').style.width=p+'%';$('phase').textContent=txt}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+window.onProgress=(ph,d,n)=>{if(ph=='read')setProg(d/n*55,`${t('p_read')} ${d}/${n}`);else if(ph=='match')setProg(56+d/n*40,`${t('p_match')} ${d}/${n}`);else if(ph=='write')setProg(96+d/n*4,`${t('p_write')} ${d}/${n}`)};
+window.onLog=line=>{let cls='';
+  if(/Match:/.test(line)){cls='hit';$('s_hits').textContent=++S.hits}
+  if(/WARNING|Dropping/.test(line))cls='warn';if(/ERROR|Error|Traceback/.test(line))cls='err';
+  const pre=$('pre');pre.insertAdjacentHTML('beforeend',(cls?`<span class="${cls}">${esc(line)}</span>`:esc(line))+'\n');
+  if(pre.childNodes.length>4000)pre.removeChild(pre.firstChild);$('log').scrollTop=1e9};
+function setSubtitle(){$('subtitle').textContent=t('synced').replace('{n}',S.rows.length)}
+window.onDone=r=>{S.running=false;$('go').textContent=t('sync');$('go').classList.remove('stop');
+  if(!r.ok){setProg(0,r.cancelled?t('cancelled'):t('failed'));if(!r.cancelled)document.querySelector('[data-t=log]').click();return}
+  setProg(100,t('done'));S.rows=r.rows;const b=$('openRep');b.style.display=S.demo?'none':'';b.onclick=()=>api().reveal(r.report);
+  const cnt=m=>r.rows.filter(x=>x.method==m||(m=='time'&&x.method=='time_uncorrected')).length;
+  $('s_clips').textContent=r.rows.length;$('s_ton').textContent=cnt('audio');$('s_chain').textContent=cnt('chain');$('s_time').textContent=cnt('time');
+  setSubtitle();$('dvBtn').disabled=false;drawTL();drawTable()};
+
+const col=m=>({audio:'var(--ok)',chain:'var(--chain)',time:'var(--warn)',time_uncorrected:'var(--bad)'}[m]||'var(--warn)');
+const mlabel=r=>t('m_'+r.method)+(+r.placed_by_time&&(r.method=='audio'||r.method=='chain')?' · '+t('groupByTime'):'');
+const hms=s=>{s=Math.max(0,s);return [s/3600|0,(s/60|0)%60,s%60|0].map(x=>String(x).padStart(2,'0')).join(':')};
+function drawTL(){const rows=S.rows;if(!rows.length)return;
+  const t0=Math.min(...rows.map(r=>+r.offset_s)),t1=Math.max(...rows.map(r=>+r.offset_s+ +r.duration_s)),span=t1-t0||1;
+  const cams=[...new Set(rows.map(r=>r.camera))].sort();const z=+$('zoom').value;
+  const wrap=$('tlwrap');const W=Math.max(300,(wrap.clientWidth-150)*z);
+  let h=`<div class="tl" style="width:${W+150}px"><div class="ticks">`;
+  const step=[10,30,60,300,600,900,1800,3600].find(s=>W/(span/s)>90)||3600;
+  for(let s=Math.ceil(t0/step)*step;s<=t1;s+=step)h+=`<div class="tick" style="left:${(s-t0)/span*W}px">${hms(s-t0)}</div>`;
+  h+='</div>';
+  cams.forEach(c=>{h+=`<div class="lane"><div class="nm">${esc(c)}</div><div class="track" style="width:${W}px;flex:none">`;
+    rows.forEach((r,i)=>{if(r.camera!==c)return;const l=(r.offset_s-t0)/span*W,w=r.duration_s/span*W;
+      h+=`<div class="bar" data-i="${i}" style="left:${l}px;width:${w}px;--c:${col(r.method)}">${w>70?r.timecode:''}</div>`});h+='</div></div>'});
+  wrap.innerHTML=h+'</div>';
+  wrap.querySelectorAll('.bar').forEach(b=>{const r=rows[b.dataset.i];
+    b.onmousemove=e=>{const tp=$('tip');tp.style.display='block';tp.style.left=e.clientX+14+'px';tp.style.top=e.clientY+14+'px';
+      tp.innerHTML=`<b>${esc(r.clip.split('/').pop())}</b>${esc(r.camera)} · TC ${r.timecode}<br>${t('duration')} ${hms(+r.duration_s)} · ${(+r.fps)} fps<br><span style="color:${col(r.method)}">${esc(mlabel(r))}</span>`};
+    b.onmouseleave=()=>$('tip').style.display='none'})}
+function drawTable(){let h=`<table><tr><th>Clip</th><th>${t('camera')}</th><th>Timecode</th><th>Start</th><th>${t('duration')}</th><th>fps</th><th>${t('method')}</th></tr>`;
+  S.rows.forEach(r=>h+=`<tr><td>${esc(r.clip.split('/').pop())}</td><td>${esc(r.camera)}</td><td>${r.timecode}</td><td>+${(+r.offset_s).toFixed(2)} s</td><td>${hms(+r.duration_s)}</td><td>${+r.fps}</td><td><span class="pill" style="--c:${col(r.method)}">${esc(mlabel(r))}</span></td></tr>`);
+  $('tbl').innerHTML=h+'</table>'}
+addEventListener('resize',drawTL);
+function help(k,keep){help.cur=k;$('help').classList.add('on');document.querySelectorAll('.htabs button').forEach(b=>b.classList.toggle('on',b.dataset.h==k));document.querySelectorAll('.hc').forEach(c=>c.classList.toggle('on',c.id=='h_'+k))}
+function closeHelp(){$('help').classList.remove('on');help.cur=null}
+document.querySelectorAll('.htabs button').forEach(b=>b.onclick=()=>help(b.dataset.h));
+addEventListener('keydown',e=>{if(e.key=='Escape')closeHelp()});
+let toastTimer;function toast(ok,msg){$('toastI').textContent=ok?'✅':'⚠️';$('toastT').textContent=msg;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),ok?6000:12000)}
+async function toResolve(){const o={newProject:$('newProject').checked,project:$('project').value,fps:$('dvFps').value,timeline:$('timeline').value,bin:$('bin').value,resolution:$('resolution').value,audio:$('dvAudio').checked,nameTracks:$('nameTracks').checked};
+  if(o.newProject&&!o.project.trim()){$('project').focus();toast(false,t('needProject'));return}
+  if(S.demo){toast(true,t('demoResolve'));return}
+  const err=await api().to_resolve(o);if(err){toast(false,t(err));return}
+  $('dvBtn').disabled=true;setProg(30,t('toResolve'))}
+window.onResolveDone=r=>{$('dvBtn').disabled=false;setProg(r.ok?100:0,r.ok?t('inResolve'):t('resolveError'));
+  toast(r.ok,r.ok?t('resolveOk').replace('{tl}',r.timeline).replace('{p}',r.project):r.msg);if(!r.ok)document.querySelector('[data-t=log]').click()};
+applyLang();
+// Demo mode (README screenshots / browser preview): file opened without the app
+if(/[?&]demo/.test(location.search)||!('pywebview' in window)){setTimeout(()=>{if('pywebview' in window||!window.DEMO)return;S.demo=true;
+  setFolder(DEMO.folder);DEMO.log.forEach(onLog);onDone({ok:true,rows:DEMO.rows});
+  if(/help/.test(location.search))help('start')},300)}
+</script>
+</body>
+</html>
