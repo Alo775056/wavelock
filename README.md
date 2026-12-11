@@ -3,6 +3,7 @@
 <h1 align="center">WaveLock</h1>
 <p align="center"><b>Sync many action-cam and camera clips by their audio – then drop a ready-made multicam timeline into DaVinci Resolve.</b><br>
 <a href="#deutsch">Deutsch weiter unten</a></p>
+<p align="center">🪟 <b>Windows version in progress</b> · Windows-Version in Arbeit</p>
 
 ![WaveLock app](docs/screenshots/app-en.png)
 
